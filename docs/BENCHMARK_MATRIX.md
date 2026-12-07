@@ -47,7 +47,7 @@ The next benchmark pass must expand from primitive timing into population and sc
 | Memory | Population | population | 1k → 10M | Planned | What does resident state cost? |
 | Agent simulation | Standing orders | population | 1k → 1M+ | Planned | Can autonomous behavior remain inexpensive outside the observer's high-detail responsibility? |
 | Agent simulation | General orders | population | 1k → 1M+ | Planned | What is the cost of propagating shared intent without evaluating every agent at full rate? |
-| Agent simulation | Sparse event-state evaluation | events | sparse synthetic bucket | Partial / synthetic | Can event-driven state changes replace continuous evaluation where appropriate? |
+| Agent simulation | Sparse event-state evaluation | bounded events + logical population traversal | at most 128 evaluations; scans 1M–100M identities | Partial / synthetic | Can bounded event work remain cheap before indexed event routing exists? |
 | Extreme population | Command-center window | logical population | 1M → 100M+ | Implemented / compact synthetic | How much world can remain observable from one bounded observer context? |
 | Extreme population | Research demonstration | nearby cohort | 1k → 100k+ | Planned | Can a local high-detail experience coexist with a huge low-detail world? |
 
