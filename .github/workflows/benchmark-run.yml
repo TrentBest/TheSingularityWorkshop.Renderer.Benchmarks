@@ -1,0 +1,80 @@
+name: Run Renderer Benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: "BenchmarkDotNet filter (use * for the full suite; avoid extreme workloads unless intended)"
+        required: true
+        default: "*RendererMathBenchmarks*"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout exact benchmark revision
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore and build
+        run: |
+          dotnet restore TheSingularityWorkshop.Renderer.Benchmarks.slnx
+          dotnet build TheSingularityWorkshop.Renderer.Benchmarks.slnx --configuration Release --no-restore
+
+      - name: Record run provenance
+        shell: bash
+        run: |
+          artifact_dir="/tmp/TheSingularityWorkshop.Renderer.Benchmarks"
+          mkdir -p "$artifact_dir"
+          {
+            echo "repository=$GITHUB_REPOSITORY"
+            echo "commit=$GITHUB_SHA"
+            echo "ref=$GITHUB_REF"
+            echo "event=$GITHUB_EVENT_NAME"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_attempt=$GITHUB_RUN_ATTEMPT"
+            echo "filter=${{ inputs.filter }}"
+            echo "lane=published-package"
+            echo "runner=$RUNNER_NAME"
+            echo "os=$(uname -a)"
+            echo "architecture=$(uname -m)"
+            echo
+            echo "=== .NET SDK/runtime ==="
+            dotnet --info
+            echo
+            echo "=== Resolved packages ==="
+            dotnet list src/TheSingularityWorkshop.Renderer.Benchmarks/TheSingularityWorkshop.Renderer.Benchmarks.csproj package --include-transitive
+            echo
+            echo "=== CPU ==="
+            lscpu
+          } > "$artifact_dir/run-manifest.txt"
+
+      - name: Execute selected BenchmarkDotNet workloads
+        run: >
+          dotnet run
+          --project src/TheSingularityWorkshop.Renderer.Benchmarks/TheSingularityWorkshop.Renderer.Benchmarks.csproj
+          --configuration Release
+          --no-build
+          --
+          --filter "${{ inputs.filter }}"
+
+      - name: Retain raw BenchmarkDotNet evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renderer-benchmarks-${{ github.run_id }}-${{ github.sha }}
+          path: /tmp/TheSingularityWorkshop.Renderer.Benchmarks/
+          if-no-files-found: error
+          retention-days: 90
