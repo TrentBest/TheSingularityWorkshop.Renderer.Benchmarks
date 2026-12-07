@@ -55,7 +55,9 @@ public class AutonomousWorldBenchmarks
                 }
             }
 
-            if (state.EventBucket < EventPopulation)
+            // The first experiment bounds event work, but deliberately still
+            // scans every logical identity to discover deterministic candidates.
+            if (events < EventPopulation && state.EventBucket < 128)
             {
                 result ^= EvaluateEventDrivenState(state);
                 events++;
