@@ -13,7 +13,7 @@ The executable suite now includes:
 - Event Horizon selection with **4, 16, 64, and 256** horizons;
 - the existing 1M/10M/100M compact autonomous-world workload.
 
-A manually dispatched [Run Renderer Benchmarks workflow](../.github/workflows/benchmark-run.yml) accepts a BenchmarkDotNet filter, defaults to the math class to avoid accidentally starting the extreme workload, and retains raw reports with a provenance manifest. Its existence does not mean a run has occurred; check the workflow run and artifact before recording results.
+A provenance-backed [Run Renderer Benchmarks workflow](../.github/workflows/benchmark-run.yml) is staged on `development`. It accepts a BenchmarkDotNet filter, defaults to the math class to avoid accidentally starting the extreme workload, and retains raw reports with a provenance manifest. GitHub enables `workflow_dispatch` only when the workflow exists on the default branch, so it is not yet dispatchable; owner-approved promotion is required. Its existence does not mean a run has occurred; check the workflow run and artifact before recording results.
 
 The benchmark launcher no longer filters itself to the math class. The complete suite is now available from the project launch profile; BenchmarkDotNet filters can still be supplied explicitly for focused runs.
 
