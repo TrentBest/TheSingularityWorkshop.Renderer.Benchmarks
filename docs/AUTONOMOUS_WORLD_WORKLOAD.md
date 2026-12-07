@@ -61,10 +61,12 @@ This is the deliberately expensive baseline:
 
 Every logical agent still participates in the logical population traversal, but responsibility is differentiated:
 
-- a bounded near cohort receives high-frequency work;
-- a bounded observable cohort receives lower-cost semantic work;
-- a sparse event-driven cohort receives event-state work;
+- a bounded near cohort receives high-frequency work (at most 1,000 evaluations);
+- a bounded observable cohort receives lower-cost semantic work (at most 10,000 evaluations);
+- a bounded event-driven cohort receives event-state work (at most 128 evaluations);
 - the remainder remains logically represented without full-rate evaluation.
+
+The event candidate is selected deterministically from the compact identity-derived state. **The current implementation still visits every logical identity to discover candidates.** It does not yet have an event index, spatial partition, or event-routing structure, and therefore does not demonstrate sublinear event discovery.
 
 The benchmark therefore tests a stronger claim than “don’t render distant soldiers.”
 
@@ -76,7 +78,7 @@ It tests:
 
 The observer-relative benchmark intentionally does not make the 100M case magically O(1).
 
-Every logical identity is still visited so that the first experiment measures a conservative compact-population model.
+Every logical identity is still visited so that the first experiment measures a conservative compact-population model. The high-frequency, observable, and event-driven evaluation counts are bounded, but candidate discovery remains population-proportional.
 
 This gives us a clear next wall.
 
