@@ -233,10 +233,12 @@ The executable benchmark classes on `development` are:
 | `AutonomousWorldBenchmarks` | Compact deterministic logical-agent workloads at 1M, 10M, and 100M identities |
 
 The extreme-world observer-relative workload still traverses and derives compact
-state for every logical identity. It limits expensive representation evaluation
-to bounded near/observable cohorts and evaluates sparse event state. This is a
-deliberately conservative first experiment, **not** evidence of sublinear
-population traversal or a production agent simulation.
+state for every logical identity. It bounds high-frequency work at 1,000 agents,
+observable work at 10,000, and event-state evaluation at 128. Event candidates are
+still discovered during the full identity traversal; there is no event index or
+spatial routing structure yet. This is a deliberately conservative first
+experiment, **not** evidence of sublinear population traversal or a production
+agent simulation.
 
 The following items remain planned rather than implemented benchmark coverage:
 semantic-anchor lookup; dynamic horizon promotion/demotion; resident-memory
