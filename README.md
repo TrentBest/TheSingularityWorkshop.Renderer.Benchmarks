@@ -76,6 +76,8 @@ dotnet run --project .\src\TheSingularityWorkshop.Renderer.Benchmarks\TheSingula
 
 BenchmarkDotNet will present the available benchmark classes and filters. **Do not start with the 100-million-agent experiment unless you deliberately want the extreme workload.** Begin with the mathematical/FSM benchmarks and then move into population scaling.
 
+For a reproducible hosted run, use **Actions → Run Renderer Benchmarks → Run workflow** on the `development` branch. The manual workflow accepts a BenchmarkDotNet filter (default: `*RendererMathBenchmarks*`) and retains the raw BenchmarkDotNet reports plus a run manifest containing the exact harness SHA, selected filter, resolved packages, SDK/runtime, OS, architecture, and runner CPU. Use a focused filter first; `*` includes the 100-million-identity workload and may run for a long time. Hosted results are runner-specific evidence, not automatically calibrated baselines.
+
 The exact Renderer package version used by a benchmark result is recorded with the benchmark environment. This keeps the experiment tied to a published Renderer artifact rather than to an arbitrary source checkout.
 
 ### Why the benchmark uses NuGet
