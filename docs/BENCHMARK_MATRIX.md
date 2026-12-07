@@ -4,14 +4,16 @@ The new `TemporalResponsibilityBenchmarks` workload compares a 63-tick full-rate
 
 This isolates temporal evaluation responsibility from the cost of scanning every entity and now includes a sampled mean-absolute-error comparison against a full-rate reference. The error is in synthetic projection-space output; it is not a perceptual or world-space fidelity proof, and cadence-specific error reporting remains future work. See [Temporal Responsibility Experiment](TEMPORAL_RESPONSIBILITY.md) for scope and limitations.
 
-## Current execution expansion
+## Implemented execution expansion
 
-The next run expands the controlled suite to include:
+The executable suite now includes:
 
 - population scaling through **10,000,000** logical entities;
 - Renderer FSM cost for one machine versus updating the complete configured population;
 - Event Horizon selection with **4, 16, 64, and 256** horizons;
 - the existing 1M/10M/100M compact autonomous-world workload.
+
+A manually dispatched [Run Renderer Benchmarks workflow](../.github/workflows/benchmark-run.yml) accepts a BenchmarkDotNet filter, defaults to the math class to avoid accidentally starting the extreme workload, and retains raw reports with a provenance manifest. Its existence does not mean a run has occurred; check the workflow run and artifact before recording results.
 
 The benchmark launcher no longer filters itself to the math class. The complete suite is now available from the project launch profile; BenchmarkDotNet filters can still be supplied explicitly for focused runs.
 
@@ -23,6 +25,8 @@ The first successful math run establishes the following machine-specific baselin
 - lateral parallax: ~2.8 ns, 0 B;
 - view angle: ~14–20 ns, 0 B;
 - Event Horizon selection: ~35–38 ns, 64 B.
+
+These are historical measurements from Renderer `0.1.0-alpha.1` on a .NET 8.0.31 host. The current harness consumes Renderer `0.1.0-alpha.2` and targets .NET 10; no replacement math baseline or current population BenchmarkDotNet result is verified yet.
 
 Depth from 10 m to 300 km did not materially increase the cost of the mathematical primitives. Event Horizon selection is the first identified allocation hotspot.
 
