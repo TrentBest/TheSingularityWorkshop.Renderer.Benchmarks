@@ -30,7 +30,7 @@ The next benchmark pass must expand from primitive timing into population and sc
 
 # Benchmark Matrix
 
-| Layer | Benchmark | Variable | First values | Question |
+| Layer | Benchmark | Variable | First values | Status | Question |
 |---|---|---|---|---|
 | Math | Projection | depth | 10m, 1km, 300km | Is projection cheap enough to apply broadly? |
 | Math | Parallax | depth | 10m → 300km | Does observable motion fall as predicted? |
@@ -57,7 +57,7 @@ versus
 
 The observer-relative measurement must charge itself for selection and scheduling.
 
-# Later GPU matrix
+\n\n**Status meaning:** `Implemented` means an executable benchmark class currently covers the stated workload. `Partial / synthetic` means a bounded synthetic analogue exists but the domain behavior is not implemented. `Implemented / synthetic` is not a production subsystem result. `Planned` means no executable benchmark currently measures that row.\n\n# Later GPU matrix
 
 When a backend exists:
 
