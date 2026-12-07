@@ -3,7 +3,7 @@
 # TheSingularityWorkshop.Renderer.Benchmarks
 
 ![Status](https://img.shields.io/badge/status-experimental-blue)
-![.NET](https://img.shields.io/badge/.NET-8-512BD4)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4)
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.Renderer.Benchmarks/actions/workflows/sith-policy.yml)
 Performance laboratory for **The Singularity Workshop Renderer**.
@@ -211,6 +211,43 @@ Later experiments may add:
 - latency.
 
 Only then does comparison with production rendering systems become meaningful.
+
+## Implemented workload coverage
+
+The project currently targets **.NET 10** and consumes the published
+`TheSingularityWorkshop.Renderer` package (`0.1.0-alpha.2`) plus
+`TheSingularityWorkshop.FSM_API` (`1.0.13`). This is the published-package
+lane; it is not a development-source integration build.
+
+The executable benchmark classes on `development` are:
+
+| Benchmark class | Implemented workload |
+|---|---|
+| `RendererMathBenchmarks` | Projection, lateral parallax, view angle, and a four-horizon selection case |
+| `EventHorizonSelectionBenchmarks` | Selection at 4, 16, 64, and 256 horizons |
+| `RendererFsmBenchmarks` | One Renderer computation machine versus all configured machines (1, 10, 50, 100), using FSM_API |
+| `PopulationScalingBenchmarks` | Synthetic full-rate versus observer-relative evaluation from 1k through 10M entities |
+| `TemporalResponsibilityBenchmarks` | 63-tick cadence comparison at 1k through 1M entities, plus sampled aggregate projection-space error |
+| `AutonomousWorldBenchmarks` | Compact deterministic logical-agent workloads at 1M, 10M, and 100M identities |
+
+The extreme-world observer-relative workload still traverses and derives compact
+state for every logical identity. It limits expensive representation evaluation
+to bounded near/observable cohorts and evaluates sparse event state. This is a
+deliberately conservative first experiment, **not** evidence of sublinear
+population traversal or a production agent simulation.
+
+The following items remain planned rather than implemented benchmark coverage:
+semantic-anchor lookup; dynamic horizon promotion/demotion; resident-memory
+scaling; real standing/general-order propagation; real per-agent FSM state and
+safety-event propagation; collision/formation behavior; complete renderer
+submission; GPU dispatch/frame time; streaming and device-memory residency.
+The matrix labels these boundaries explicitly. A documented question or
+workload proposal is not an executed benchmark.
+
+The historical math results below used Renderer `0.1.0-alpha.1` and a .NET
+8.0.31 host. They remain historical package-lane evidence and must not be
+silently relabeled as measurements of the current `0.1.0-alpha.2` package or
+.NET 10 runtime.
 
 ## Experimental discipline
 
