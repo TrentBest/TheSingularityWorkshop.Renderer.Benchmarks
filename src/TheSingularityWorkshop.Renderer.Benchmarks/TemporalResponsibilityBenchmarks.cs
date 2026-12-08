@@ -1,3 +1,4 @@
+using System.Text.Json;
 using BenchmarkDotNet.Attributes;
 using TheSingularityWorkshop.Renderer;
 
@@ -23,6 +24,7 @@ public class TemporalResponsibilityBenchmarks
     private int _fullRateTick;
     private int _observerTick;
     private int _fidelityTick;
+    private double _lastMeanAbsoluteError;
 
     [Params(1_000, 10_000, 100_000, 1_000_000)]
     public int Population { get; set; }
@@ -143,8 +145,53 @@ public class TemporalResponsibilityBenchmarks
         }
 
         var meanAbsoluteError = totalAbsoluteError / comparisons;
+        _lastMeanAbsoluteError = meanAbsoluteError;
         _sink = meanAbsoluteError;
         return meanAbsoluteError;
+    }
+
+    [GlobalCleanup]
+    public void WriteFidelityDiagnostic()
+    {
+        if (_fidelityTick == 0)
+        {
+            return;
+        }
+
+        var outputDirectory = Environment.GetEnvironmentVariable("TSW_BENCHMARK_DIAGNOSTICS_DIR");
+        if (string.IsNullOrWhiteSpace(outputDirectory))
+        {
+            outputDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                ".TheSingularityWorkshop.Renderer.Benchmarks",
+                "diagnostics");
+        }
+
+        Directory.CreateDirectory(outputDirectory);
+        var cadenceSampleCounts = new Dictionary<int, int>();
+        for (var sample = 0; sample < ObservableSampleSize; sample++)
+        {
+            var cadence = _entities[SampleIndex(sample)].Cadence;
+            cadenceSampleCounts[cadence] = cadenceSampleCounts.GetValueOrDefault(cadence) + 1;
+        }
+
+        var diagnostic = new
+        {
+            schema = "renderer-temporal-responsibility-diagnostic.v1",
+            workload = "ObserverRelativeMeanAbsoluteErrorWindow",
+            population = Population,
+            measurementWindowTicks = MeasurementWindowTicks,
+            observerSampleSize = ObservableSampleSize,
+            comparisons = _fidelityTick * ObservableSampleSize,
+            cadenceSampleCounts,
+            meanAbsoluteError = _lastMeanAbsoluteError,
+            metric = "combined synthetic projection-space output units",
+            performanceInterpretation = "diagnostic only; this value is not a BenchmarkDotNet timing or a perceptual/world-space fidelity guarantee"
+        };
+
+        var filePath = Path.Combine(outputDirectory, $"temporal-responsibility-error-{Population}.json");
+        File.WriteAllText(filePath, JsonSerializer.Serialize(diagnostic, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Temporal responsibility diagnostic: {filePath}");
     }
 
     private void UpdateDueCohorts(double[] values, int tick)
