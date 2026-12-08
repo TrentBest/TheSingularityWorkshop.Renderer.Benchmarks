@@ -43,7 +43,7 @@ This is a synthetic CPU scheduling experiment, not a production simulation or fu
 - browser frame time or user-visible latency;
 - whether this projection-space error is acceptable for a real scene.
 
-The error benchmark does extra reference work for 32 sampled entities every tick. Its elapsed time is therefore **not** a fair timing comparison against either scheduling method; use its returned value as the error metric, not as a performance result. BenchmarkDotNet timing for the two scheduling methods remains the performance comparison. No result should be recorded until the suite has been run on a controlled machine and the output reviewed.
+The error benchmark does extra reference work for 32 sampled entities every tick. Its elapsed time is therefore **not** a fair timing comparison against either scheduling method; use the emitted JSON diagnostic's `meanAbsoluteError` as the error metric, not the benchmark's elapsed time or return value. BenchmarkDotNet timing for the two scheduling methods remains the performance comparison. No result should be recorded until the suite has been run on a controlled machine and the output reviewed.
 
 ## Run
 
