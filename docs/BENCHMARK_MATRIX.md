@@ -15,7 +15,7 @@ The executable suite now includes:
 
 A provenance-backed [Run Renderer Benchmarks workflow](../.github/workflows/benchmark-run.yml) is staged on `development`. It accepts a BenchmarkDotNet filter, defaults to the math class to avoid accidentally starting the extreme workload, and retains raw reports with a provenance manifest. GitHub enables `workflow_dispatch` only when the workflow exists on the default branch, so it is not yet dispatchable; owner-approved promotion is required. Its existence does not mean a run has occurred; check the workflow run and artifact before recording results.
 
-The benchmark launcher no longer filters itself to the math class. The complete suite is now available from the project launch profile; BenchmarkDotNet filters can still be supplied explicitly for focused runs.
+The benchmark launcher exposes the complete suite; BenchmarkDotNet filters can still be supplied explicitly for focused runs.
 
 ## Current measured baseline
 
@@ -30,7 +30,7 @@ These are historical measurements from Renderer `0.1.0-alpha.1` on a .NET 8.0.31
 
 Depth from 10 m to 300 km did not materially increase the cost of the mathematical primitives. Event Horizon selection is the first identified allocation hotspot.
 
-The next benchmark pass must expand from primitive timing into population and scheduling scaling. The benchmark matrix therefore treats **selection cost, scheduling cost, and representation work as separate charges** rather than assuming observer-relative work is free.
+The expanded harness now includes synthetic population, cadence, FSM-scheduling, and compact autonomous-world workloads. Controlled BenchmarkDotNet measurements for the current Renderer `0.1.0-alpha.2` / .NET 10 package lane are still pending. The matrix treats **selection cost, scheduling cost, and representation work as separate charges** rather than assuming observer-relative work is free.
 
 # Benchmark Matrix
 
