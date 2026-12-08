@@ -100,7 +100,7 @@ These measurements do **not** prove complete renderer performance. A later valid
 
 `SelectEventHorizon` currently allocates 64 B per call in the measured implementation. That is now an explicit optimization target rather than something to hide in the benchmark. If selection becomes hot enough, allocation-free selection and larger-horizon scaling will be measured separately.
 
-The next experiments therefore move from primitive cost to the actual question: **what happens when the logical population becomes enormous while high-frequency responsibility remains bounded?**
+The executable suite now moves beyond primitive cost into population, cadence, and compact autonomous-world experiments. The central question remains: **what happens when the logical population becomes enormous while high-frequency responsibility remains bounded?**
 
 ## What this repository is not
 
@@ -141,17 +141,13 @@ Backend-independent calculations:
 
 ### Layer 2 — Semantic representation
 
-Measure the cost of semantic identity and spatial semantic lookup without putting domain vocabulary inside the Renderer.
+**Planned, not yet benchmarked.** Measure semantic-anchor identity and spatial lookup cost without putting domain vocabulary inside the Renderer. The current suite does not implement or measure semantic-anchor lookup.
 
 ### Layer 3 — FSM scheduling
 
-Measure:
+**Current coverage is deliberately narrow.** `RendererFsmBenchmarks` measures one Renderer computation machine versus all configured machines (1, 10, 50, 100) through the published FSM_API package. `TemporalResponsibilityBenchmarks` separately measures synthetic cadence-aware cohort updates.
 
-- cohort update cost;
-- processing-group cadence;
-- promotion/demotion;
-- migration between compatible processing groups;
-- scheduler overhead.
+Still planned: dynamic promotion/demotion, migration between compatible processing groups, and a production Renderer scheduler workload. Do not infer those capabilities from the current synthetic cadence experiment.
 
 The published FSM_API benchmark currently gives a calibration point of approximately:
 
@@ -164,7 +160,7 @@ These numbers are calibration data, not assumptions about the Renderer.
 
 ### Layer 4 — Population scaling
 
-The first population experiment will compare:
+The implemented synthetic population experiment compares:
 
 **Naive**
 
@@ -259,7 +255,7 @@ Every benchmark result should record:
 
 - commit SHA;
 - benchmark version;
-- Renderer submodule commit;
+- exact Renderer package identity and version (this harness consumes NuGet; it does not use a Renderer submodule);
 - .NET/runtime version;
 - operating system;
 - CPU;
@@ -296,7 +292,7 @@ The initial benchmark program is designed to answer:
 
 1. How expensive is observer-relative projection/parallax mathematics?
 2. How expensive is Event Horizon selection?
-3. How expensive is semantic lookup?
+3. How expensive will semantic lookup be when an executable anchor-lookup workload exists?
 4. What is the cost of scheduling work at multiple temporal frequencies?
 5. How does total CPU work change as world population increases?
 6. At what point does selecting relevant work become more expensive than the work it avoids?
