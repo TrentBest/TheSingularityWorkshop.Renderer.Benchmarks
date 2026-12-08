@@ -21,9 +21,7 @@ public class TemporalResponsibilityBenchmarks
     private double[] _observerValues = [];
     private double[] _fidelityValues = [];
     private double _sink;
-    private int _fullRateTick;
-    private int _observerTick;
-    private int _fidelityTick;
+    private bool _fidelityDiagnosticRequested;
 
     [Params(1_000, 10_000, 100_000, 1_000_000)]
     public int Population { get; set; }
@@ -61,9 +59,7 @@ public class TemporalResponsibilityBenchmarks
         }
 
         _cohorts = cohortBuilders.Values.Select(indices => indices.ToArray()).ToArray();
-        _fullRateTick = 0;
-        _observerTick = 0;
-        _fidelityTick = 0;
+        _fidelityDiagnosticRequested = false;
         _sink = 0;
     }
 
@@ -77,7 +73,7 @@ public class TemporalResponsibilityBenchmarks
 
         for (var windowTick = 0; windowTick < MeasurementWindowTicks; windowTick++)
         {
-            var tick = ++_fullRateTick;
+            var tick = windowTick + 1;
 
             for (var i = 0; i < _entities.Length; i++)
             {
@@ -103,7 +99,7 @@ public class TemporalResponsibilityBenchmarks
     {
         for (var windowTick = 0; windowTick < MeasurementWindowTicks; windowTick++)
         {
-            var tick = ++_observerTick;
+            var tick = windowTick + 1;
             UpdateDueCohorts(_observerValues, tick);
         }
 
@@ -131,7 +127,7 @@ public class TemporalResponsibilityBenchmarks
 
         for (var windowTick = 0; windowTick < MeasurementWindowTicks; windowTick++)
         {
-            var tick = ++_fidelityTick;
+            var tick = windowTick + 1;
             UpdateDueCohorts(_fidelityValues, tick);
 
             for (var sample = 0; sample < ObservableSampleSize; sample++)
@@ -144,6 +140,7 @@ public class TemporalResponsibilityBenchmarks
         }
 
         var meanAbsoluteError = totalAbsoluteError / comparisons;
+        _fidelityDiagnosticRequested = true;
         _sink = meanAbsoluteError;
         return meanAbsoluteError;
     }
@@ -151,7 +148,7 @@ public class TemporalResponsibilityBenchmarks
     [GlobalCleanup]
     public void WriteFidelityDiagnostic()
     {
-        if (_fidelityTick == 0)
+        if (!_fidelityDiagnosticRequested)
         {
             return;
         }
