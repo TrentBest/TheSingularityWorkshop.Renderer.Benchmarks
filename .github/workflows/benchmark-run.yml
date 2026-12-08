@@ -37,16 +37,21 @@ jobs:
         shell: bash
         run: |
           artifact_dir="/tmp/TheSingularityWorkshop.Renderer.Benchmarks"
-          mkdir -p "$artifact_dir"
+          mkdir -p "$artifact_dir/BenchmarkDotNet.Artifacts"
           {
             echo "repository=$GITHUB_REPOSITORY"
             echo "commit=$GITHUB_SHA"
             echo "ref=$GITHUB_REF"
             echo "event=$GITHUB_EVENT_NAME"
+            echo "workflow=.github/workflows/benchmark-run.yml"
+            echo "workflow_name=$GITHUB_WORKFLOW"
             echo "run_id=$GITHUB_RUN_ID"
+            echo "run_number=$GITHUB_RUN_NUMBER"
             echo "run_attempt=$GITHUB_RUN_ATTEMPT"
-            echo "filter=${{ inputs.filter }}"
+            echo "benchmark_filter=${{ inputs.filter }}"
+            echo "configuration=Release"
             echo "lane=published-package"
+            echo "benchmarkdotnet_artifacts_path=$artifact_dir/BenchmarkDotNet.Artifacts"
             echo "runner=$RUNNER_NAME"
             echo "os=$(uname -a)"
             echo "architecture=$(uname -m)"
@@ -69,6 +74,21 @@ jobs:
           --no-build
           --
           --filter "${{ inputs.filter }}"
+          --artifacts /tmp/TheSingularityWorkshop.Renderer.Benchmarks/BenchmarkDotNet.Artifacts
+
+      - name: Verify raw BenchmarkDotNet output exists
+        if: always()
+        shell: bash
+        run: |
+          results_dir="/tmp/TheSingularityWorkshop.Renderer.Benchmarks/BenchmarkDotNet.Artifacts/results"
+          if [[ ! -d "$results_dir" ]]; then
+            echo "::error::BenchmarkDotNet results directory is missing: $results_dir"
+            exit 1
+          fi
+          if ! find "$results_dir" -type f \( -name '*.md' -o -name '*.csv' -o -name '*.json' -o -name '*.html' \) -print -quit | grep -q .; then
+            echo "::error::No exported BenchmarkDotNet result files were produced."
+            exit 1
+          fi
 
       - name: Retain raw BenchmarkDotNet evidence
         if: always()
