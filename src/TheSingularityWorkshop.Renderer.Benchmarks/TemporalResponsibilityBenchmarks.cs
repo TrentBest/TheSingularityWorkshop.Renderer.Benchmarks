@@ -201,7 +201,7 @@ public class TemporalResponsibilityBenchmarks
             observerSampleSize = ObservableSampleSize,
             comparisons,
             cadenceSampleCounts,
-            meanAbsoluteError = _lastMeanAbsoluteError,
+            meanAbsoluteError,
             metric = "combined synthetic projection-space output units",
             calculation = "deterministic post-measurement recomputation; excluded from BenchmarkDotNet timing",
             performanceInterpretation = "diagnostic only; this value is not a BenchmarkDotNet timing or a perceptual/world-space fidelity guarantee"
