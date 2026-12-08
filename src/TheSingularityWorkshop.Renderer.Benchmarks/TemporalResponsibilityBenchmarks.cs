@@ -182,7 +182,7 @@ public class TemporalResponsibilityBenchmarks
             population = Population,
             measurementWindowTicks = MeasurementWindowTicks,
             observerSampleSize = ObservableSampleSize,
-            comparisons = _fidelityTick * ObservableSampleSize,
+            comparisons = MeasurementWindowTicks * ObservableSampleSize,
             cadenceSampleCounts,
             meanAbsoluteError = _lastMeanAbsoluteError,
             metric = "combined synthetic projection-space output units",
