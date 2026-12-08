@@ -8,9 +8,13 @@ internal static class Program
 {
     private static void Main(string[] args)
     {
-        var artifactsPath = Path.Combine(
-            Path.GetTempPath(),
-            "TheSingularityWorkshop.Renderer.Benchmarks");
+        var artifactsPath = Environment.GetEnvironmentVariable("TSW_BENCHMARK_ARTIFACTS_DIR");
+        if (string.IsNullOrWhiteSpace(artifactsPath))
+        {
+            artifactsPath = Path.Combine(
+                Path.GetTempPath(),
+                "TheSingularityWorkshop.Renderer.Benchmarks");
+        }
 
         var config = DefaultConfig.Instance
             .WithArtifactsPath(artifactsPath);
