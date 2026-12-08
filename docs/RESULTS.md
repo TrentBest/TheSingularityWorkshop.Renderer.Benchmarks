@@ -46,7 +46,7 @@ A second math-only run was executed with BenchmarkDotNet 0.16.0-preview.2 on the
 
 This run was executed with an **attached debugger**, which BenchmarkDotNet explicitly warned about. It is therefore validation evidence, not the clean reference baseline. The result nevertheless reproduces the earlier shape closely: projection and parallax remain effectively constant-cost across depth, view-angle cost remains in the same small-nanosecond range, and Event Horizon selection remains a 64 B allocation hotspot.
 
-The next useful measurement is still the expanded population/scheduling suite. The math is now sufficiently calibrated that further effort should move toward the scaling question rather than repeatedly measuring the same primitives.
+The expanded population, cadence, FSM-scheduling, and compact autonomous-world workloads are now implemented in the harness. The next useful measurement is a controlled BenchmarkDotNet run of those workloads against the current Renderer `0.1.0-alpha.2` / .NET 10 package lane. The math is sufficiently calibrated that further effort should move toward the scaling question rather than repeatedly measuring the same primitives.
 
 ## What comes next
 
@@ -60,7 +60,7 @@ versus
 
 The critical measurements are absolute work, scaling slope, allocation, and information preservation—not a flattering single ratio.
 
-The repository has just been established as the controlled experimental environment.
+The repository now contains the expanded experimental harness; the current package lane still needs a controlled measurement run and artifact review.
 
 Results will be added only after:
 
@@ -71,4 +71,4 @@ Results will be added only after:
 5. statistical output is preserved;
 6. the result is compared against the stated hypothesis.
 
-**Current status:** instrumentation and benchmark design phase.
+**Current status:** expanded harness implementation is present; current-lane measurement and artifact review are pending.
