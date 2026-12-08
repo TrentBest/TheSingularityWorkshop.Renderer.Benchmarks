@@ -48,6 +48,7 @@ The error benchmark does extra reference work for 32 sampled entities every tick
 ## Run
 
 ```powershell
+$env:TSW_BENCHMARK_ARTIFACTS_DIR = "$PWD\BenchmarkDotNet.Artifacts"
 $env:TSW_BENCHMARK_DIAGNOSTICS_DIR = "$PWD\BenchmarkDotNet.Artifacts\diagnostics"
 dotnet run --project .\src\TheSingularityWorkshop.Renderer.Benchmarks\TheSingularityWorkshop.Renderer.Benchmarks.csproj --configuration Release --filter "*TemporalResponsibilityBenchmarks*"
 ```
