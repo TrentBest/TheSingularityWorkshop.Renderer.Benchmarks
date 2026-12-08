@@ -68,9 +68,11 @@ dotnet restore .\TheSingularityWorkshop.Renderer.Benchmarks.slnx
 dotnet build .\TheSingularityWorkshop.Renderer.Benchmarks.slnx --configuration Release
 ```
 
-Run the benchmark launcher:
+Run the benchmark launcher (set an explicit local output folder so raw reports and diagnostic JSON stay together):
 
 ```powershell
+$env:TSW_BENCHMARK_ARTIFACTS_DIR = "$PWD\BenchmarkDotNet.Artifacts"
+$env:TSW_BENCHMARK_DIAGNOSTICS_DIR = "$PWD\BenchmarkDotNet.Artifacts\diagnostics"
 dotnet run --project .\src\TheSingularityWorkshop.Renderer.Benchmarks\TheSingularityWorkshop.Renderer.Benchmarks.csproj --configuration Release
 ```
 
