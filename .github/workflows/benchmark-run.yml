@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           artifact_dir="/tmp/TheSingularityWorkshop.Renderer.Benchmarks"
-          mkdir -p "$artifact_dir/BenchmarkDotNet.Artifacts"
+          mkdir -p "$artifact_dir/BenchmarkDotNet.Artifacts" "$artifact_dir/diagnostics"
           {
             echo "repository=$GITHUB_REPOSITORY"
             echo "commit=$GITHUB_SHA"
@@ -52,6 +52,7 @@ jobs:
             echo "configuration=Release"
             echo "lane=published-package"
             echo "benchmarkdotnet_artifacts_path=$artifact_dir/BenchmarkDotNet.Artifacts"
+            echo "temporal_diagnostics_path=$artifact_dir/diagnostics"
             echo "runner=$RUNNER_NAME"
             echo "os=$(uname -a)"
             echo "architecture=$(uname -m)"
@@ -67,6 +68,8 @@ jobs:
           } > "$artifact_dir/run-manifest.txt"
 
       - name: Execute selected BenchmarkDotNet workloads
+        env:
+          TSW_BENCHMARK_DIAGNOSTICS_DIR: /tmp/TheSingularityWorkshop.Renderer.Benchmarks/diagnostics
         run: >
           dotnet run
           --project src/TheSingularityWorkshop.Renderer.Benchmarks/TheSingularityWorkshop.Renderer.Benchmarks.csproj
@@ -88,6 +91,14 @@ jobs:
           if ! find "$results_dir" -type f \( -name '*.md' -o -name '*.csv' -o -name '*.json' -o -name '*.html' \) -print -quit | grep -q .; then
             echo "::error::No exported BenchmarkDotNet result files were produced."
             exit 1
+          fi
+          filter="${{ inputs.filter }}"
+          if [[ "$filter" == "*" || "$filter" == *"TemporalResponsibilityBenchmarks"* ]]; then
+            diagnostics_dir="/tmp/TheSingularityWorkshop.Renderer.Benchmarks/diagnostics"
+            if ! find "$diagnostics_dir" -maxdepth 1 -type f -name 'temporal-responsibility-error-*.json' -print -quit | grep -q .; then
+              echo "::error::The selected temporal-responsibility workload did not export its diagnostic JSON."
+              exit 1
+            fi
           fi
 
       - name: Retain raw BenchmarkDotNet evidence
