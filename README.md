@@ -10,6 +10,8 @@ Performance laboratory for **The Singularity Workshop Renderer**.
 
 This repository exists to answer a specific engineering question with measurements:
 
+**Current evidence classification:** [Performance Classification](docs/PERFORMANCE_CLASSIFICATION.md) — promising historical primitive-level math results; current-lane system performance remains unranked until reproducible BenchmarkDotNet artifacts are reviewed.
+
 > **As world population increases, can observer-relative computation preserve the information an observer needs while doing substantially less work than evaluating every entity at full fidelity and full frequency?**
 
 This is not a benchmark intended to produce a flattering number. It is intended to **falsify the Renderer theory if the measurements disagree with it**.
