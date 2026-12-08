@@ -24,7 +24,6 @@ public class TemporalResponsibilityBenchmarks
     private int _fullRateTick;
     private int _observerTick;
     private int _fidelityTick;
-    private double _lastMeanAbsoluteError;
 
     [Params(1_000, 10_000, 100_000, 1_000_000)]
     public int Population { get; set; }
@@ -145,7 +144,6 @@ public class TemporalResponsibilityBenchmarks
         }
 
         var meanAbsoluteError = totalAbsoluteError / comparisons;
-        _lastMeanAbsoluteError = meanAbsoluteError;
         _sink = meanAbsoluteError;
         return meanAbsoluteError;
     }
@@ -158,6 +156,28 @@ public class TemporalResponsibilityBenchmarks
             return;
         }
 
+        // Recompute one fixed 63-tick window after measurement so the diagnostic
+        // is deterministic and independent of BenchmarkDotNet's invocation count.
+        for (var i = 0; i < _entities.Length; i++)
+        {
+            _fidelityValues[i] = Evaluate(_entities[i], tick: 0);
+        }
+
+        var totalAbsoluteError = 0.0;
+        var comparisons = 0;
+        for (var tick = 1; tick <= MeasurementWindowTicks; tick++)
+        {
+            UpdateDueCohorts(_fidelityValues, tick);
+            for (var sample = 0; sample < ObservableSampleSize; sample++)
+            {
+                var index = SampleIndex(sample);
+                var fullRateReference = Evaluate(_entities[index], tick);
+                totalAbsoluteError += Math.Abs(fullRateReference - _fidelityValues[index]);
+                comparisons++;
+            }
+        }
+
+        var meanAbsoluteError = totalAbsoluteError / comparisons;
         var outputDirectory = Environment.GetEnvironmentVariable("TSW_BENCHMARK_DIAGNOSTICS_DIR");
         if (string.IsNullOrWhiteSpace(outputDirectory))
         {
@@ -182,10 +202,11 @@ public class TemporalResponsibilityBenchmarks
             population = Population,
             measurementWindowTicks = MeasurementWindowTicks,
             observerSampleSize = ObservableSampleSize,
-            comparisons = MeasurementWindowTicks * ObservableSampleSize,
+            comparisons,
             cadenceSampleCounts,
             meanAbsoluteError = _lastMeanAbsoluteError,
             metric = "combined synthetic projection-space output units",
+            calculation = "deterministic post-measurement recomputation; excluded from BenchmarkDotNet timing",
             performanceInterpretation = "diagnostic only; this value is not a BenchmarkDotNet timing or a perceptual/world-space fidelity guarantee"
         };
 
