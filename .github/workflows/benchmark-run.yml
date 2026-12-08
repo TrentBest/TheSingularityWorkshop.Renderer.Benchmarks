@@ -70,6 +70,7 @@ jobs:
       - name: Execute selected BenchmarkDotNet workloads
         env:
           TSW_BENCHMARK_DIAGNOSTICS_DIR: /tmp/TheSingularityWorkshop.Renderer.Benchmarks/diagnostics
+          TSW_BENCHMARK_ARTIFACTS_DIR: /tmp/TheSingularityWorkshop.Renderer.Benchmarks/BenchmarkDotNet.Artifacts
         run: >
           dotnet run
           --project src/TheSingularityWorkshop.Renderer.Benchmarks/TheSingularityWorkshop.Renderer.Benchmarks.csproj
@@ -77,7 +78,6 @@ jobs:
           --no-build
           --
           --filter "${{ inputs.filter }}"
-          --artifacts /tmp/TheSingularityWorkshop.Renderer.Benchmarks/BenchmarkDotNet.Artifacts
 
       - name: Verify raw BenchmarkDotNet output exists
         if: always()
