@@ -27,7 +27,7 @@ The suite includes three distinct workloads:
 - **`ObserverRelativeWindow`:** update only cohorts due on each tick, then read the same fixed observer sample.
 - **`ObserverRelativeMeanAbsoluteErrorWindow`:** on every tick, update due cohorts, evaluate the full-rate reference for the same 32 sample entities, and accumulate the mean absolute difference between reference and last observer-relative values.
 
-The error metric is measured in the combined output space of `ParallaxModel.ProjectHorizontal` plus `ParallaxModel.ViewAngle`. It is a synthetic projection-space error, **not** a pixel error, perceptual quality metric, world-space position error, or universal fidelity guarantee. It provides a first observable stale-value measure under this particular motion/cadence model.
+The error metric is measured in the combined output space of `ParallaxModel.ProjectHorizontal` plus `ParallaxModel.ViewAngle`. It is a synthetic projection-space error, **not** a pixel error, perceptual quality metric, world-space position error, or universal fidelity guarantee. It provides a first observable stale-value measure under this particular motion/cadence model. The benchmark method's return value is not treated as a published result by BenchmarkDotNet, so the workload also writes a separate machine-readable diagnostic file: `temporal-responsibility-error-{Population}.json`. The file records the per-window mean absolute error, comparison count, sample cadence distribution, workload identity, and an explicit diagnostic-only interpretation. The runner stores these files under the uploaded artifact's `diagnostics/` directory and fails the run if a selected temporal-responsibility workload does not emit them.
 
 The observer-relative update still loops over the small set of cohorts each tick. It does not scan every entity to decide whether that entity is due. The sample readout is fixed at 32 entities rather than proportional to population.
 
@@ -48,8 +48,11 @@ The error benchmark does extra reference work for 32 sampled entities every tick
 ## Run
 
 ```powershell
+$env:TSW_BENCHMARK_DIAGNOSTICS_DIR = "$PWD\BenchmarkDotNet.Artifacts\diagnostics"
 dotnet run --project .\src\TheSingularityWorkshop.Renderer.Benchmarks\TheSingularityWorkshop.Renderer.Benchmarks.csproj --configuration Release --filter "*TemporalResponsibilityBenchmarks*"
 ```
+
+The JSON diagnostic is written to the directory named by `TSW_BENCHMARK_DIAGNOSTICS_DIR`. Set that variable when running locally if you want the diagnostic beside BenchmarkDotNet's exported reports; the GitHub Actions runner sets it automatically and uploads both.
 
 Run the complete suite on a controlled machine and retain the BenchmarkDotNet artifacts before recording any result in `RESULTS.md`. Do not infer speedup from the model or from operation counts alone.
 
